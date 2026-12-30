@@ -1025,8 +1025,11 @@ static void usb_stream_leave()
 	streaming_enabled = 0;
 
 	return_to_menu();
+	stop_all_animation(); // clears the menu from the display
 	menu_cursor = MENU_IDX_ANIMATION;
 	menu_select();
+	// Without the delay that is used when coming from the menu
+	tmos_start_task(common_taskid, ANI_NEXT_STEP, 1);
 }
 
 void usb_command(uint8_t *val, uint16_t len)
