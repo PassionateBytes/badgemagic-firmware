@@ -94,7 +94,7 @@ works.
 
 ### Updating
 
-Once the open source firmware is installed, there is no further need to remove the battery or short-circuit C3 to enter ISP mode. Simply long-press KEY2 to enter ISP mode. Then, flash updated firmware with
+Once the open source firmware is installed, there is no further need to remove the battery or short-circuit C3 to enter ISP mode. Simply hold KEY2 for 5 seconds to enter ISP mode. Then, flash updated firmware with
 
 ```sh
 wchisp config reset
@@ -283,7 +283,7 @@ independent, so use only the ones you need:
 | up and down are the wrong way round | `SWAP_KEYS=1` |
 
 `SWAP_KEYS=1` exchanges the menu roles of KEY1 and KEY2. Two things stay with
-the pins and are not swapped: entering ISP mode, by long press or by holding
+the pins and are not swapped: entering ISP mode, by a hold of 5 seconds or by holding
 the button while plugging in USB, is on the PB22 button, because PB22 is the
 boot pin of the chip; waking the badge from power-off is on the PA1 button.
 
@@ -334,7 +334,7 @@ wchisp config reset
 wchisp flash badgemagic-<version>-<variant>.bin
 ```
 
-Long-press KEY2 to enter ISP mode first if the badge isn't already there.
+Hold KEY2 for 5 seconds to enter ISP mode first if the badge isn't already there.
 Flashing the wrong `KEY_COUNT` variant won't damage the badge, but menu
 navigation will be incomplete or stuck, since some button handlers expect
 hardware that isn't present — reflash the correct variant to fix it.

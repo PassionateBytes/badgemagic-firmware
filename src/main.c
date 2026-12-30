@@ -131,6 +131,9 @@ static const char *menu_labels[] = {
 #define ANI_MARQUE_SPEED_T    (100000) // uS
 #define ANI_FLASH_SPEED_T     (500000) // uS
 #define SCAN_BOOTLD_BTN_SPEED_T         (200000) // uS
+// Well above a long press, which selects menu items with the same button on
+// some badges
+#define BOOTLD_BTN_HOLD_T               (5000000) // uS
 #define ANI_SPEED_STRATEGY(speed_level) \
 				(ANI_BASE_SPEED_T - ((speed_level) \
 				* ANI_BASE_SPEED_T / 8))
@@ -306,7 +309,7 @@ static uint16_t common_tasks(tmosTaskID task_id, uint16_t events)
 	if (events & SCAN_BOOTLD_BTN) {
 		static uint32_t hold;
 		hold = isBootKeyPressed() ? hold + 1 : 0;
-		if (hold > 10) {
+		if (hold >= BOOTLD_BTN_HOLD_T / SCAN_BOOTLD_BTN_SPEED_T) {
 			reset_jump();
 		}
 		if (poweroff_pending && hold == 0) {
