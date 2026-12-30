@@ -37,7 +37,9 @@
 #define PERIPHERAL_MAX_CONNECTION           1
 #endif
 
-static __attribute__((aligned(4), section(".noinit")))
+// Has to be in .bss: the heap starts where that section ends, so it would
+// overlap with a section that the linker places after it.
+static __attribute__((aligned(4)))
 uint32_t MEM_BUF[BLE_MEMHEAP_SIZE / 4];
 
 static void lsi_calib(void)
