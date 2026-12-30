@@ -340,6 +340,15 @@ static void gap_init()
 	// Set the GAP Characteristics
 	GGS_SetParameter(GGS_DEVICE_NAME_ATT, 20,
 				badge_cfg.ble_devname);
+	// Centrals such as BlueZ connect with this interval (units of 1.25ms). A
+	// short one is needed to stream bitmaps at a usable frame rate.
+	gapPeriConnectParams_t conn_params = {
+		.intervalMin = 6,
+		.intervalMax = 12,
+		.latency = SLAVE_LATENCY,
+		.timeout = 1000, // units of 10ms
+	};
+	GGS_SetParameter(GGS_PERI_CONN_PARAM_ATT, sizeof(conn_params), &conn_params);
 	GAP_SetParamValue(TGAP_DISC_ADV_INT_MIN, MIN_ADV_INTERVAL);
 	GAP_SetParamValue(TGAP_DISC_ADV_INT_MAX, MAX_ADV_INTERVAL);
 
