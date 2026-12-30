@@ -93,12 +93,17 @@ static void show_result(uint8_t player_won)
     DelayMs(3000);
 }
 
-// game over
-static void pong_exit(uint8_t player_won)
+void pong_stop(void)
 {
     tmos_stop_task(pong_taskid, EVT_BALL_TICK);
     tmos_stop_task(pong_taskid, EVT_PADDLE_UP);
     tmos_stop_task(pong_taskid, EVT_PADDLE_DOWN);
+}
+
+// game over
+static void pong_exit(uint8_t player_won)
+{
+    pong_stop();
     show_result(player_won);
     return_to_menu();
 }

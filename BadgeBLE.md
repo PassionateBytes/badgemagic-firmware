@@ -246,6 +246,33 @@ Returns:
 - `speed_ms` or `brightness_level` is out of allowed range: `0x02`.
 - Success: `0x00`.
 
+#### Next-Gen commands over USB
+
+The same commands can be sent over USB HID and USB CDC ACM. A command is split
+into packets of 64 bytes, padded with zeros:
+
+| Offset | Size | Content |
+| --- | --- | --- |
+| 0 | 4 | `live` in ASCII |
+| 4 | 1 | Length of the whole command, up to 89 |
+| 5 | 1 | Offset of this part within the command |
+| 6 | 58 | Part of the command, starting with the command code |
+
+A bitmap for the full display therefore takes two packets. The parts have to be
+sent in order. Packets are ignored while an upload of bitmaps for storage is in
+progress. The PIN is not needed over USB.
+
+There are some differences to BLE:
+
+- No error code is returned. Firmware that supports these commands has a
+  `bcdDevice` of at least 0x0100 in its USB device descriptor.
+- `stream_bitmap` enters streaming mode if needed.
+- Entering streaming mode ends whatever the badge is doing, also the charging
+  screen. The buttons do nothing in this mode, except for holding the boot key
+  to enter the bootloader.
+- Leaving streaming mode plays the stored bitmaps. This also happens after 3
+  seconds without a command, so a still picture has to be sent repeatedly.
+
 #### Example
 
 There were some examples created for a better understanding of this next-gen protocol. This requires expect and bluez to be installed.

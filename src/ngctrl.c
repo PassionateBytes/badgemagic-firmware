@@ -194,22 +194,29 @@ const uint8_t (*cmd_lut[])(uint8_t *val, uint16_t len) = {
 
 #define CMD_LUT_LEN (sizeof(cmd_lut) / sizeof(cmd_lut[0]))
 
-uint8_t ng_parse(uint8_t *val, uint16_t len)
+/* Runs a command and stores what it returns in ret. Returns non-zero if there
+ * is no such command. */
+int ng_run(uint8_t *val, uint16_t len, uint8_t *ret)
 {
-	if (len < 1) return bleInvalidRange;
+	if (len < 1) return -1;
 	uint8_t cmd = val[0];
 	PRINT("LUT_LEN: %02x \n", CMD_LUT_LEN);
 	if (cmd >= CMD_LUT_LEN) {
 		PRINT("invalid command!\n");
-		return bleInvalidRange;
+		return -1;
 	}
 
-	if (cmd_lut[cmd]) {
-		PRINT("executing [cmd %02x] \n", cmd);
-		uint8_t ret = (*cmd_lut[cmd])(val + 1, len - 1);
-		ng_notify(&ret, 1); // response to the client app
-	} else {
-		PRINT("function is not defined!\n");
-	}
+	PRINT("executing [cmd %02x] \n", cmd);
+	*ret = (*cmd_lut[cmd])(val + 1, len - 1);
+	return 0;
+}
+
+uint8_t ng_parse(uint8_t *val, uint16_t len)
+{
+	uint8_t ret;
+	if (ng_run(val, len, &ret))
+		return bleInvalidRange;
+
+	ng_notify(&ret, 1); // response to the client app
 	return SUCCESS;
 }

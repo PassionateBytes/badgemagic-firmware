@@ -28,6 +28,8 @@
 #endif
 
 #include "usb/usb.h"
+#include "usbctrl.h"
+#include "ngctrl.h"
 #include "legacyctrl.h"
 
 #ifdef OTA_ENABLED
@@ -141,6 +143,9 @@ static const char *menu_labels[] = {
 #define CLOCK_TICK          (1 << 5)
 #define STOPWATCH_TICK  	(1 << 6)
 #define BLE_OFF_DONE 		(1 << 7)
+#define USB_STREAM_TIMEOUT  (1 << 8)
+
+#define USB_STREAM_TIMEOUT_T  (3000000) // uS
 
 typedef enum {
 	SW_STOPPED,
@@ -172,6 +177,7 @@ void return_to_menu();
 static void enter_games_submenu(void);
 static void enter_security_submenu();
 static void bt_pairing_bypass();
+static void usb_stream_leave();
 
 __HIGH_CODE
 static void bm_transition()
@@ -345,6 +351,11 @@ static uint16_t common_tasks(tmosTaskID task_id, uint16_t events)
 		ble_disable_advertise();
 		return_to_menu();
 		return events ^ BLE_OFF_DONE;
+	}
+
+	if (events & USB_STREAM_TIMEOUT) {
+		usb_stream_leave();
+		return events ^ USB_STREAM_TIMEOUT;
 	}
 
 	return 0;
@@ -917,6 +928,9 @@ static void disp_charging()
 
 	while (1) {
 		btn_tick();
+		// The commands only run once the badge has started
+		if (usbctrl_pending())
+			return;
 		int percent = batt_raw2percent(batt_raw());
 
 #ifdef OTA_ENABLED
@@ -966,6 +980,75 @@ static void mode_setup_normal()
 	start_normal_animation();
 }
 
+static int usb_streaming;
+
+/* Takes the display from whatever is shown. The buttons do nothing until
+ * usb_stream_leave(), except for holding the boot key. */
+static void usb_stream_enter()
+{
+	if (!usb_streaming) {
+		game_stop();
+		flappy_stop();
+		pong_stop();
+		tmos_stop_task(common_taskid, BLE_OFF_DONE);
+		return_to_menu();
+		btn_onOnePress(KEY1, NULL);
+		btn_onOnePress(KEY2, NULL);
+		btn_onLongPress(KEY1, NULL);
+		btn_onLongPress(KEY2, NULL);
+#if HW_KEY_COUNT == 4
+		auxbtn_onOnePress(KEY3, NULL);
+		auxbtn_onOnePress(KEY4, NULL);
+#endif
+		usb_streaming = 1;
+	}
+	stop_all_animation();
+	streaming_enabled = 1;
+}
+
+/* Plays the stored bitmaps, as if ANIMATION was selected in the menu */
+static void usb_stream_leave()
+{
+	tmos_stop_task(common_taskid, USB_STREAM_TIMEOUT);
+	tmos_stop_task(common_taskid, BLE_OFF_DONE);
+	usb_streaming = 0;
+	streaming_enabled = 0;
+
+	return_to_menu();
+	menu_cursor = MENU_IDX_ANIMATION;
+	menu_select();
+}
+
+void usb_command(uint8_t *val, uint16_t len)
+{
+	uint8_t ret;
+
+	switch (val[0]) {
+	case NG_STREAMING_SETTING:
+		if (len < 2)
+			return;
+		if (val[1] == 0x00)
+			usb_stream_enter();
+		else if (val[1] == 0x01)
+			usb_stream_leave();
+		break;
+	case NG_STREAM_BITMAP:
+		// Also continues a stream that has timed out
+		if (!usb_streaming)
+			usb_stream_enter();
+		stream_bitmap(&val[1], len - 1);
+		break;
+	default:
+		ng_run(val, len, &ret);
+		break;
+	}
+
+	// A host that has crashed or was unplugged does not leave streaming mode
+	if (usb_streaming)
+		tmos_start_task(common_taskid, USB_STREAM_TIMEOUT,
+					USB_STREAM_TIMEOUT_T / 625);
+}
+
 static void disp_ble_off()
 {
 	memset(fb, 0, sizeof(fb));
@@ -998,8 +1081,8 @@ int main()
 	debug_init();
 	PRINT("\nDebug console is on UART%d\n", DEBUG);
 
-	cdc_onWrite(legacy_usb_rx);
-	hiddev_onWrite(legacy_usb_rx);
+	cdc_onWrite(usbctrl_rx);
+	hiddev_onWrite(usbctrl_rx);
 	usb_start();
 
 	led_init();
@@ -1056,6 +1139,7 @@ int main()
 	disp_menu();
 	while (1) {
 		TMOS_SystemProcess();
+		usbctrl_poll();
 	}
 }
 

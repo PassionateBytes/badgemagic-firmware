@@ -20,7 +20,7 @@ USB_DEV_DESCR dev_desc = {
 
 	.idVendor = 0x0416,
 	.idProduct = 0x5020,
-	.bcdDevice = 0x0000,
+	.bcdDevice = 0x0100, // 1.00: accepts next-gen commands over USB
 	.iManufacturer = 1,
 	.iProduct = 2,
 	.iSerialNumber = 3,

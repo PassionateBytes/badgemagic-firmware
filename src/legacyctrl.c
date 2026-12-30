@@ -176,16 +176,23 @@ int legacy_ble_rx(uint8_t *val, uint16_t len)
 	return 0;
 }
 
+static uint16_t usb_rx_len;
+
+int legacy_usb_is_receiving()
+{
+	return usb_rx_len != 0;
+}
+
 int legacy_usb_rx(uint8_t *buf, uint16_t len)
 {
-	static uint16_t rx_len, data_len;
+	static uint16_t data_len;
 	static uint8_t *data;
 
 	PRINT("dump first 8 bytes: %02x %02x %02x %02x %02x %02x %02x %02x\n",
 				buf[0], buf[1], buf[2], buf[3],
 				buf[4], buf[5], buf[6], buf[7]);
 
-	if (rx_len == 0) {
+	if (usb_rx_len == 0) {
 		if (memcmp(buf, "wang", 5))
 			return -1;
 
@@ -199,13 +206,13 @@ int legacy_usb_rx(uint8_t *buf, uint16_t len)
 	if (data == NULL)
 		return -3; // this transfer was dropped, wait for the next header
 
-	if (data_len && rx_len + len > data_len + MAX_PACKET_SIZE)
-		len = data_len + MAX_PACKET_SIZE - rx_len;
-	memcpy(data + rx_len, buf, len);
-	rx_len += len;
+	if (data_len && usb_rx_len + len > data_len + MAX_PACKET_SIZE)
+		len = data_len + MAX_PACKET_SIZE - usb_rx_len;
+	memcpy(data + usb_rx_len, buf, len);
+	usb_rx_len += len;
 
 	// The sizes are only there once the whole header has arrived
-	if (!data_len && rx_len >= LEGACY_HEADER_SIZE) {
+	if (!data_len && usb_rx_len >= LEGACY_HEADER_SIZE) {
 		data_legacy_t *d = (data_legacy_t *)data;
 		uint32_t total = legacy_total_len(d);
 		uint8_t *grown = NULL;
@@ -215,7 +222,7 @@ int legacy_usb_rx(uint8_t *buf, uint16_t len)
 			// Too long or does not fit in RAM: drop it and keep what is stored
 			free(data);
 			data = NULL;
-			rx_len = 0;
+			usb_rx_len = 0;
 			data_len = 0;
 			return -3;
 		}
@@ -223,12 +230,12 @@ int legacy_usb_rx(uint8_t *buf, uint16_t len)
 		data_len = total;
 	}
 
-	if ((rx_len > LEGACY_HEADER_SIZE) && rx_len >= data_len) {
+	if ((usb_rx_len > LEGACY_HEADER_SIZE) && usb_rx_len >= data_len) {
 		data_flatSave(data, data_len);
 		free(data);
 		// Ready for the next transfer
 		data = NULL;
-		rx_len = 0;
+		usb_rx_len = 0;
 		data_len = 0;
 		handle_after_rx();
 	}

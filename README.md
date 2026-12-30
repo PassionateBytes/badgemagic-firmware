@@ -131,6 +131,12 @@ stty -F /dev/ttyACM0 raw && cat bitmap.bin > /dev/ttyACM0
 
 For more detail about USB CDC ACM, see [Class definitions for Communication Devices 1.2](https://www.usb.org/document-library/class-definitions-communication-devices-12).
 
+### Controlling the badge over USB
+
+The commands of the [Next-Gen profile](BadgeBLE.md#next-gen-profile), such as
+streaming bitmaps, also work over USB HID and USB CDC ACM. See
+[Next-Gen commands over USB](BadgeBLE.md#next-gen-commands-over-usb).
+
 ### Read firmware version from the badge
 
 #### over BLE

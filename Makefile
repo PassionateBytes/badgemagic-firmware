@@ -81,6 +81,7 @@ src/ble/profile/devinfo.c \
 src/ble/profile/ng.c \
 src/config.c \
 src/legacyctrl.c \
+src/usbctrl.c \
 src/util/crc.c \
 src/ngctrl.c \
 src/ble/setup.c \

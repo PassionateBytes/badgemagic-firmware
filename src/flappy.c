@@ -79,9 +79,14 @@ static int random_gap(void)
     return GAP_MIN + (rand() % (GAP_MAX - GAP_MIN + 1));
 }
 
-static void flappy_die(void)
+void flappy_stop(void)
 {
     tmos_stop_task(flappy_taskid, EVT_GAME_TICK);
+}
+
+static void flappy_die(void)
+{
+    flappy_stop();
 
     memset(flappy_fb, 0, LED_COLS * sizeof(uint16_t));
 

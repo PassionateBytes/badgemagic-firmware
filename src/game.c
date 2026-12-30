@@ -215,9 +215,14 @@ static void init_game(void) {
     generate_food();
 }
 
-static void game_exit(void)
+void game_stop(void)
 {
     tmos_stop_task(game_taskid, GAME_TICK);
+}
+
+static void game_exit(void)
+{
+    game_stop();
     return_to_menu();
 }
 
