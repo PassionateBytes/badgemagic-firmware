@@ -22,6 +22,7 @@ int usb_load_next_chunk();
 void usb_flush();
 
 void set_handshake(uint8_t ep_num, int type, int tog, uint8_t len);
+void ep_rx_done(uint8_t ep_num);
 void ctrl_ack();
 
 void clear_handshake_sent_flag();

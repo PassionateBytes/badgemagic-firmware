@@ -53,6 +53,15 @@ void set_handshake(uint8_t ep_num, int type, int tog, uint8_t len)
 	__handshake(ep_num, 1, type, tog, len);
 }
 
+/* Makes an endpoint ready for the next OUT packet. The IN direction shares the
+ * register and is left alone: arming it here would send empty packets with a
+ * wrong data toggle, and the host resets the device after repeated errors. */
+void ep_rx_done(uint8_t ep_num)
+{
+	res_sent = 1;
+	*ctrl_regs[ep_num] = (*ctrl_regs[ep_num] & ~MASK_UEP_R_RES) ^ RB_UEP_R_TOG;
+}
+
 void ctrl_ack()
 {
 	_TRACE();

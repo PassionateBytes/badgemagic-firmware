@@ -141,15 +141,13 @@ static volatile uint16_t transferred;
 static void ep_handler()
 {
 	_TRACE();
-	static int tog;
 	uint8_t token = R8_USB_INT_ST & MASK_UIS_TOKEN;
 
 	switch(token) {
 	case UIS_TOKEN_OUT:
 		if (on_write)
 			on_write(ep_out, R8_USB_RX_LEN);
-		set_handshake(EP_NUM, USB_ACK, tog, 0);
-		tog = !tog;
+		ep_rx_done(EP_NUM);
 		break;
 
 	case UIS_TOKEN_IN:
