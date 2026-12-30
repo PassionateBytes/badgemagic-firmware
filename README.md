@@ -265,6 +265,7 @@ All build flags:
 | `LED_T_PB6` | `1` | second-gen board with LED pin T on PB6 instead of PB23 |
 | `KEY1_ACTIVE_LOW` | `1` | KEY1 connects PA1 to GND when pressed, instead of to VCC |
 | `SWAP_KEYS` | `1` | exchange the roles of KEY1 and KEY2 |
+| `NO_CHARGING_SCREEN` | `1` | start normally while charging, instead of showing the charging screen until the battery is full |
 | `DEBUG` | `1` | log over UART, see [Debugging](#debugging) |
 | `BUILD_DIR` | directory | where the output goes, `build/` by default |
 

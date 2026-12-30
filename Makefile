@@ -182,6 +182,10 @@ endif
 ifeq ($(SWAP_KEYS), 1)
 CFLAGS += -DSWAP_KEYS=1
 endif
+# Start normally while charging, instead of showing the charging screen
+ifeq ($(NO_CHARGING_SCREEN), 1)
+CFLAGS += -DNO_CHARGING_SCREEN=1
+endif
 
 CFLAGS += -DHW_KEY_COUNT=$(KEY_COUNT)
 

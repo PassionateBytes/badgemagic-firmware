@@ -921,6 +921,13 @@ void return_to_menu()
 	disp_menu();
 }
 
+#ifdef NO_CHARGING_SCREEN
+#define SHOW_CHARGING_SCREEN 0
+#else
+#define SHOW_CHARGING_SCREEN 1
+#endif
+
+/* Shows the battery level, and stays on the charging screen while charging */
 static void disp_charging()
 {
 	int blink = 0;
@@ -940,7 +947,7 @@ static void disp_charging()
 		}
 #endif
 
-		if (charging_status()) {
+		if (SHOW_CHARGING_SCREEN && charging_status()) {
 			disp_bat_stt(blink ? percent : 0, 2, 2);
 			if (ani_xbm_next_frame(&fabm_xbm, fb, 16, 0) == 0) {
 				fb_puts(VERSION_ABBR, sizeof(VERSION_ABBR), 16, 2);
